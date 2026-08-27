@@ -57,7 +57,10 @@ namespace WarlockTools
             PoolCapOff = 0x117B70,
             PoolOff = 0x117B74,
             PoolCap = 0xC0000,
-            Payload = 0x1D7B80
+            // The W1 file has a 20-byte locale metadata block after the
+            // string pool.  Keep it in the serialized file (the original
+            // l100 locdata.md is 0x1D7B88 bytes long).
+            Payload = 0x1D7B84
         };
 
         // Warlock 2 — The Exiled
@@ -327,13 +330,16 @@ namespace WarlockTools
             WrI(buf, L.PoolUsedOff, t.Pool.Count);
             WrI(buf, L.PoolCapOff, L.PoolCap);
             t.Pool.CopyTo(buf, L.PoolOff);
-            // W2 originals end with a tiny locale tag after the pool region.
-            if (L.Stamp == W2.Stamp)
+            // Both games end with a tiny locale metadata block after the
+            // string pool.  W1 uses a 5-byte field, W2 an 8-byte field.
+            // Omitting this footer produces a truncated locdata.md that the
+            // game rejects while loading localization.
+            if (L.Stamp == W1.Stamp || L.Stamp == W2.Stamp)
             {
-                int fo = L.PoolOff + L.PoolCap; // 0x1E8480
-                string tag = codepage == 1252 ? "en" : "ru";
+                int fo = L.PoolOff + L.PoolCap;
+                string tag = codepage == 1250 ? "pl" : (codepage == 1252 ? "en" : "ru");
                 WrI(buf, fo, 2);
-                WrI(buf, fo + 4, 8);
+                WrI(buf, fo + 4, L.Stamp == W1.Stamp ? 5 : 8);
                 byte[] tb = Encoding.ASCII.GetBytes(tag);
                 Buffer.BlockCopy(tb, 0, buf, fo + 8, tb.Length);
             }

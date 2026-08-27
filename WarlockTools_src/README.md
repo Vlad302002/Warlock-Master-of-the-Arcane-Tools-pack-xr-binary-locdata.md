@@ -46,7 +46,7 @@ Made by **Vlad302002** — the true King of Ardania and patron of Ardania.
 
 - Majesty-ридер **не** открывает: другая ёмкость таблиц, другой хеш.
 - Пул строк — **UTF-8** (русский читается сразу). В шапке поле `1251` — это метка, не кодировка пула.
-- Игра при загрузке проверяет штамп **`0xC4194`** и читает ровно **`0x1D7B80`** байт после магии. Паковать в другой размер нельзя.
+- Игра при загрузке проверяет штамп **`0xC4194`**. После пула строк в W1 сохраняется 20-байтовый блок метаданных; полный файл `locdata.md` имеет размер **`0x1D7B88`**. Паковать с усечённым хвостом нельзя.
 - 6398 пар. Block1 на 13313 слотов. Хеш: `signed char`, `h = h*31+c`, корзина `h % 16641`. В корзине максимум **4** слота (у Majesty 7 и 19200 корзин). Лишнее — список overflow на 64.
 - Указатель на строку в файле: `StrPtr + 0x34024`. Пул с `0x117B74`, первая строка пустая (`\0`), ключи вида `#SWORD_KNIGHT`.
 - Текст: `#КЛЮЧ=значение`, первая строка служебная. `\n` в значении пишем как `\n`.
@@ -94,7 +94,7 @@ Same magic (`mdmp`), **different game** after that.
 
 - The Majesty MD reader **cannot** open it: different table sizes, different hash.
 - The string pool is **UTF-8** (Russian is plain UTF-8). The header field `1251` is a stamp, not the pool encoding.
-- On load the exe checks stamp **`0xC4194`** and reads exactly **`0x1D7B80`** bytes after the magic. Do not change the payload size.
+- On load the exe checks stamp **`0xC4194`**. W1 keeps a 20-byte metadata footer after the string pool; the complete `locdata.md` is **`0x1D7B88`** bytes. Do not truncate the footer.
 - 6398 pairs. Block1 holds 13313 slots. Hash: `signed char`, `h = h*31+c`, bucket `h % 16641`. At most **4** slots per bucket (Majesty uses 7 and 19200 buckets). Spill goes to a 64-slot overflow list.
 - On-disk string pointer: `StrPtr + 0x34024`. Pool starts at `0x117B74`, first string is empty (`\0`), keys look like `#SWORD_KNIGHT`.
 - Text format: `#KEY=value`, first line is a header. Encode newlines in values as `\n`.

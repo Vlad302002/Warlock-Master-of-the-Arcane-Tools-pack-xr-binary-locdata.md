@@ -28,7 +28,8 @@ LAYOUTS = {
         pool_cap_off=0x117B70,
         pool_off=0x117B74,
         pool_cap=0xC0000,
-        payload=0x1D7B80,
+        # 20-byte locale metadata follows the string pool in W1 originals.
+        payload=0x1D7B84,
     ),
     0x101F70: dict(  # Warlock 2
         name="Warlock2",
@@ -203,11 +204,13 @@ def pack_pairs(pairs, L, codepage=None):
     struct.pack_into("<I", buf, L["pool_used_off"], used)
     struct.pack_into("<I", buf, L["pool_cap_off"], L["pool_cap"])
     buf[L["pool_off"] : L["pool_off"] + used] = t.pool
-    # W2 originals end with a tiny locale tag after the pool region.
-    if L["stamp"] == 0x101F70:
-        fo = L["pool_off"] + L["pool_cap"]  # 0x1E8480
-        tag = b"en" if codepage == 1252 else b"ru"
+    # Both games end with locale metadata after the string pool.
+    if L["stamp"] in (0xC4194, 0x101F70):
+        fo = L["pool_off"] + L["pool_cap"]
+        tag = b"pl" if codepage == 1250 else (b"en" if codepage == 1252 else b"ru")
         struct.pack_into("<II", buf, fo, 2, 8)
+        if L["stamp"] == 0xC4194:
+            struct.pack_into("<I", buf, fo + 4, 5)
         buf[fo + 8 : fo + 8 + len(tag)] = tag
     return bytes(buf)
 
